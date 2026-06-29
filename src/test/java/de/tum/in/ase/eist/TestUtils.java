@@ -20,22 +20,22 @@ public class TestUtils {
 
     @NotNull
     public static MvcResult deleteOrder(UUID createdOrder, MockMvc mockMvc) throws Exception {
-        //TODO: 1.1
-        throw new ExecutionControl.NotImplementedException("Delete order functionality is not implemented yet.");
+        // TODO: 1.1
+        return mockMvc.perform(delete("/orders/" + createdOrder)).andReturn();
     }
 
     @NotNull
     public static MvcResult postOrder(String orderRequestJson, MockMvc mockMvc) throws Exception {
         return mockMvc.perform(
-                        post("/orders").content(orderRequestJson)
-                                .contentType(MediaType.APPLICATION_JSON))
+                post("/orders").content(orderRequestJson)
+                        .contentType(MediaType.APPLICATION_JSON))
                 .andReturn();
     }
 
     @NotNull
     public static MvcResult processOrder(UUID id, String orderRequestJson, MockMvc mockMvc) throws Exception {
-        MockHttpServletRequestBuilder request = post("/orders/process/"+ id).contentType(MediaType.APPLICATION_JSON);
-        if (orderRequestJson != null){
+        MockHttpServletRequestBuilder request = post("/orders/process/" + id).contentType(MediaType.APPLICATION_JSON);
+        if (orderRequestJson != null) {
             request = request.content(orderRequestJson);
         }
         return mockMvc.perform(request).andReturn();
@@ -43,18 +43,18 @@ public class TestUtils {
 
     public static ArrayList<Order> getOrders(MockMvc mockMvc) throws Exception {
         MvcResult result = mockMvc.perform(
-                        get("/orders"))
+                get("/orders"))
                 .andReturn();
-        return new ObjectMapper().readValue(result.getResponse().getContentAsString(), new TypeReference<ArrayList<Order>>() {
-        });
+        return new ObjectMapper().readValue(result.getResponse().getContentAsString(),
+                new TypeReference<ArrayList<Order>>() {
+                });
     }
 
     public static String generateOrderRequestJSON() {
         Order.OrderRequest orderRequest = new Order.OrderRequest(
                 UUID.randomUUID(),
                 UUID.randomUUID(),
-                Order.MenuItem.Curry.toString()
-        );
+                Order.MenuItem.Curry.toString());
         return toJsonString(orderRequest);
     }
 
@@ -62,8 +62,7 @@ public class TestUtils {
         Order.OrderRequest orderRequest = new Order.OrderRequest(
                 customerId,
                 restaurantId,
-                menuItem
-        );
+                menuItem);
         return toJsonString(orderRequest);
     }
 

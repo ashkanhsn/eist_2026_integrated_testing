@@ -59,24 +59,49 @@ public class FirstIterationIntegrationTests {
         int resultStatus = result.getResponse().getStatus();
         int expectedStatus = 400; // Bad Request
         assertEquals(expectedStatus, resultStatus, "Expected status code 400 for missing customer ID");
-        }
+    }
 
     @Test
     @DisplayName("Test: Create Order without restaurant ID")
     void testCreateOrderWithoutRestaurantId() throws Exception {
         // TODO: 1.2
+        UUID customerID = UUID.randomUUID();
+        UUID restaurantID = null;
+        Order.MenuItem menuItem = Order.MenuItem.Pasta;
+        String orderRequestJson = generateOrderRequestJSON(customerID, restaurantID, menuItem.toString());
+        MvcResult result = postOrder(orderRequestJson, mockMvc);
+        int resultStatus = result.getResponse().getStatus();
+        int expectedStatus = 400;
+        assertEquals(expectedStatus, resultStatus, "Expected status code 400 for missing Restaurant ID");
     }
 
     @Test
     @DisplayName("Test: Create Order with invalid menu item")
     void testCreateOrderWithInvalidMenuItem() throws Exception {
         // TODO: 1.2
+        UUID customerID = UUID.randomUUID();
+        UUID restaurantID = null;
+        String menuItem = "Kir palaw";
+        String orderRequestJson = generateOrderRequestJSON(customerID, restaurantID, menuItem);
+        MvcResult result = postOrder(orderRequestJson, mockMvc);
+        int resultStatus = result.getResponse().getStatus();
+        int expectedStatus = 400;
+        assertEquals(expectedStatus, resultStatus, "Expected status code 400 for invalid menu item");
+
     }
 
     @Test
     @DisplayName("Test: Create Order with valid data")
     void testCreateOrderWithValidData() throws Exception {
         // TODO: 1.2
+        UUID customerID = UUID.randomUUID();
+        UUID restaurantID = UUID.randomUUID();
+        Order.MenuItem menuItem = Order.MenuItem.Pasta;
+        String orderRequestJson = generateOrderRequestJSON(customerID, restaurantID, menuItem.toString());
+        MvcResult result = postOrder(orderRequestJson, mockMvc);
+        int resultStatus = result.getResponse().getStatus();
+        int expectedStatus = 200;
+        assertEquals(expectedStatus, resultStatus, "Expected status code 200 for valid data");
     }
 
     @Test
