@@ -132,7 +132,6 @@ public class FirstIterationIntegrationTests {
     void testGetOrdersAfterCreatingSeveral() throws Exception {
         // TODO: 1.4
         List<Order> inProgress = new ArrayList<>();
-        List<Order> inQueue = new ArrayList<>();
 
         for (int i = 0; i < 3; i++) {
             String orderRequest = generateOrderRequestJSON();
@@ -142,35 +141,41 @@ public class FirstIterationIntegrationTests {
             inProgress.add(order);
         }
 
-        assertEquals(getOrders(this.mockMvc), inProgress);
+        assertEquals(inProgress, getOrders(this.mockMvc));
 
-        String orderRequest = generateOrderRequestJSON();
-        MvcResult makeOrder = postOrder(orderRequest, this.mockMvc);
-        Order order = fromJsonString(makeOrder.getResponse().getContentAsString(), Order.class);
-        assertEquals(Order.OrderStatus.IN_QUEUE, order.getStatus());
-        inQueue.add(order);
+        String queuedOrderRequest = generateOrderRequestJSON();
+        MvcResult makeQueuedOrder = postOrder(queuedOrderRequest, this.mockMvc);
+        Order queuedOrder = fromJsonString(makeQueuedOrder.getResponse().getContentAsString(), Order.class);
+        assertEquals(Order.OrderStatus.IN_QUEUE, queuedOrder.getStatus());
 
-        String orderRequest2 = generateOrderRequestJSON();
-        MvcResult makeOrder2 = postOrder(orderRequest2, this.mockMvc);
-        Order orderPending = fromJsonString(makeOrder2.getResponse().getContentAsString(), Order.class);
-        assertEquals(Order.OrderStatus.PENDING, orderPending.getStatus());
+        MvcResult rejectedResult = postOrder(generateOrderRequestJSON(), mockMvc);
+        assertEquals(400, rejectedResult.getResponse().getStatus());
 
         Order toBeDeleted = inProgress.get(0);
         deleteOrder(toBeDeleted.getId(), this.mockMvc);
         ArrayList<Order> ordersAfterDelete = getOrders(this.mockMvc);
         assertFalse(ordersAfterDelete.contains(toBeDeleted));
 
+        Order promoted = ordersAfterDelete.stream().filter(o -> o.getId().equals(queuedOrder.getId())).findFirst().orElseThrow();
+        assertEquals(Order.OrderStatus.IN_PROGRESS, promoted.getStatus());
     }
 
     @Test
     @DisplayName("Test: Delete existing Order")
     void testDeleteExistingOrder() throws Exception {
         // TODO: 1.5
+        String orderRequest = generateOrderRequestJSON();
+        MvcResult makeOrder = postOrder(orderRequest, this.mockMvc);
+        Order order = fromJsonString(makeOrder.getResponse().getContentAsString(), Order.class);
+        assertEquals(204, deleteOrder(order.getId(), this.mockMvc).getResponse().getStatus());
     }
 
     @Test
     @DisplayName("Test: Delete non-existing Order")
     void testDeleteNonExistingOrder() throws Exception {
         // TODO: 1.5
+        UUID random = UUID.randomUUID();
+        MvcResult result = deleteOrder(random, this.mockMvc);
+        assertEquals(404, result.getResponse().getStatus());
     }
 }
