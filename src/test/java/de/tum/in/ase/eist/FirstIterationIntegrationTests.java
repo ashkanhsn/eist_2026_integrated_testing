@@ -32,6 +32,8 @@ public class FirstIterationIntegrationTests {
     private MockWebServer mockWebServer;
     private OrderService orderService;
     private OrderResource orderResource;
+    @Autowired
+    private OrderServiceStub orderServiceStub;
 
     @BeforeEach
     void setup() throws IOException {
@@ -117,12 +119,47 @@ public class FirstIterationIntegrationTests {
     @DisplayName("Test: Process Order after creating")
     void testProcessOrders() throws Exception {
         // TODO: 1.3
+        String orderRequest = generateOrderRequestJSON();
+        MvcResult buildingOrder = postOrder(orderRequest, this.mockMvc);
+        Order order = fromJsonString(buildingOrder.getResponse().getContentAsString(), Order.class);
+
+        MvcResult processOrder = processOrder(order.getId(), null, this.mockMvc);
+        assertEquals(200, processOrder.getResponse().getStatus());
     }
 
     @Test
     @DisplayName("Test: Get Orders after creating several and removing one")
     void testGetOrdersAfterCreatingSeveral() throws Exception {
         // TODO: 1.4
+        List<Order> inProgress = new ArrayList<>();
+        List<Order> inQueue = new ArrayList<>();
+
+        for (int i = 0; i < 3; i++) {
+            String orderRequest = generateOrderRequestJSON();
+            MvcResult buildingOrder = postOrder(orderRequest, this.mockMvc);
+            Order order = fromJsonString(buildingOrder.getResponse().getContentAsString(), Order.class);
+            assertEquals(Order.OrderStatus.IN_PROGRESS, order.getStatus());
+            inProgress.add(order);
+        }
+
+        assertEquals(getOrders(this.mockMvc), inProgress);
+
+        String orderRequest = generateOrderRequestJSON();
+        MvcResult makeOrder = postOrder(orderRequest, this.mockMvc);
+        Order order = fromJsonString(makeOrder.getResponse().getContentAsString(), Order.class);
+        assertEquals(Order.OrderStatus.IN_QUEUE, order.getStatus());
+        inQueue.add(order);
+
+        String orderRequest2 = generateOrderRequestJSON();
+        MvcResult makeOrder2 = postOrder(orderRequest2, this.mockMvc);
+        Order orderPending = fromJsonString(makeOrder2.getResponse().getContentAsString(), Order.class);
+        assertEquals(Order.OrderStatus.PENDING, orderPending.getStatus());
+
+        Order toBeDeleted = inProgress.get(0);
+        deleteOrder(toBeDeleted.getId(), this.mockMvc);
+        ArrayList<Order> ordersAfterDelete = getOrders(this.mockMvc);
+        assertFalse(ordersAfterDelete.contains(toBeDeleted));
+
     }
 
     @Test
