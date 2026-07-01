@@ -132,7 +132,6 @@ public class FirstIterationIntegrationTests {
     void testGetOrdersAfterCreatingSeveral() throws Exception {
         // TODO: 1.4
         List<Order> inProgress = new ArrayList<>();
-
         for (int i = 0; i < 3; i++) {
             String orderRequest = generateOrderRequestJSON();
             MvcResult buildingOrder = postOrder(orderRequest, this.mockMvc);
